@@ -1,0 +1,964 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> Text Processing Tool</title>
+    <!-- Custom CSS Styles -->
+    <style>
+        /* Import Font */
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap');
+        
+        :root {
+            --primary-color: #7c3aed; /* Violet 600 */
+            --primary-dark: #6d28d9; /* Violet 700 */
+            --primary-light: #ede9fe; /* Violet 50 */
+            --success-color: #10b981; /* Green 500 */
+            --success-light: #d1fae5; /* Green 100 */
+            --error-light: #fee2e2; /* Red 100 */
+            --error-dark: #b91c1c; /* Red 800 */
+            --info-light: #dbeafe; /* Blue 100 */
+            --info-dark: #1e40af; /* Blue 800 */
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f7f9fc;
+            min-height: 100vh;
+            padding: 1rem;
+            display: flex;
+            align-items: flex-start;
+            justify-content: center;
+        }
+
+        #app {
+            width: 100%;
+            max-width: 100%;
+            background-color: #ffffff;
+            box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+            border-radius: 1rem;
+            overflow: hidden;
+            margin: auto;
+        }
+        
+        /* Mobile Padding */
+        main {
+            padding: 1rem;
+        }
+        
+        /* Tablet/Desktop Padding */
+        @media (min-width: 640px) {
+            body {
+                padding: 2rem;
+            }
+            main {
+                padding: 2rem;
+            }
+            #app {
+                max-width: 1280px; /* lg:max-w-7xl approximation */
+            }
+        }
+
+        /* Header Styling */
+        header {
+            padding: 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            border-top-left-radius: 1rem;
+            border-top-right-radius: 1rem;
+        }
+
+        header h1 {
+            font-size: 1.875rem; /* 3xl */
+            font-weight: 800; /* extrabold */
+            letter-spacing: -0.025em;
+        }
+
+        header p {
+            margin-top: 0.25rem;
+            color: #d8b4fe; /* Violet 200 */
+        }
+
+        /* Tabs/Mode Selector */
+        .tab-bar {
+            display: flex;
+            border-bottom: 1px solid #e5e7eb; /* Gray 200 */
+            margin-bottom: 1.5rem;
+        }
+
+        .tab-button {
+            padding: 0.5rem 1rem;
+            font-size: 1.125rem; /* lg */
+            font-weight: 600; /* semibold */
+            border-radius: 0.5rem 0.5rem 0 0;
+            transition: all 0.2s;
+            cursor: pointer;
+            background-color: transparent;
+            border: none;
+            color: #6b7280; /* Gray 500 */
+            border-bottom: 2px solid transparent;
+            margin-right: 0.5rem;
+        }
+
+        .tab-button:hover:not(.active) {
+            color: var(--primary-color);
+        }
+
+        .tab-button.active {
+            color: var(--primary-color);
+            border-bottom: 3px solid var(--primary-color);
+            background-color: white;
+        }
+        
+        /* Layout Grid */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 2rem;
+        }
+
+        /* Input/Output Panel Styling */
+        .panel-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .panel-content h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            color: #1f2937; /* Gray 800 */
+        }
+
+        /* File Input Area */
+        .file-input-area {
+            padding: 1rem;
+            border: 2px dashed #a78bfa; /* Violet 300 */
+            border-radius: 0.75rem;
+            background-color: var(--primary-light);
+        }
+
+        .file-input-area label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: var(--primary-dark);
+        }
+
+        .file-input-area input[type="file"] {
+            margin-top: 0.25rem;
+            display: block;
+            width: 100%;
+            font-size: 0.875rem;
+            color: #6b7280; /* Gray 500 */
+        }
+
+        .file-input-area input[type="file"]::file-selector-button {
+            margin-right: 1rem;
+            padding: 0.5rem 1rem;
+            border-radius: 9999px;
+            border: 0;
+            font-size: 0.875rem;
+            font-weight: 600;
+            background-color: var(--primary-color);
+            color: white;
+            transition: background-color 0.15s;
+        }
+
+        .file-input-area input[type="file"]:hover::file-selector-button {
+            background-color: var(--primary-dark);
+        }
+        
+        .file-input-area p {
+            font-size: 0.75rem;
+            margin-top: 0.5rem;
+            color: #8b5cf6; /* Violet 500 */
+        }
+
+        /* Options Grid */
+        .options-grid {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 1.5rem;
+        }
+
+        @media (min-width: 768px) {
+            .options-grid {
+                grid-template-columns: repeat(3, 1fr);
+            }
+        }
+
+        /* Input Fields (Select/Input) */
+        label {
+            display: block;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151; /* Gray 700 */
+            margin-bottom: 0.5rem;
+        }
+
+        select, input[type="number"], textarea {
+            width: 100%;
+            padding: 0.75rem;
+            border: 1px solid #d1d5db; /* Gray 300 */
+            border-radius: 0.5rem;
+            transition: all 0.15s;
+            box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+        
+        select {
+            background-color: white;
+            /* Simple custom arrow for select */
+            -webkit-appearance: none;
+            -moz-appearance: none;
+            appearance: none;
+            background-image: url("data:image/svg+xml;charset=UTF-8,%3csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 20 20' fill='none' stroke='%234b5563'%3e%3cpath d='M7 7l3-3 3 3m0 6l-3 3-3-3' stroke-width='1.5' stroke-linecap='round' stroke-linejoin='round'/%3e%3c/svg%3e");
+            background-repeat: no-repeat;
+            background-position: right 0.75rem center;
+            background-size: 1.25rem;
+        }
+
+        select:focus, input[type="number"]:focus, textarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(124, 58, 237, 0.5); /* Ring shadow */
+        }
+        
+        textarea#output-text {
+            background-color: #f9fafb; /* Gray 50 */
+            resize: none;
+        }
+
+        /* Checkbox Styling */
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            padding-top: 0.5rem;
+        }
+
+        .checkbox-group input[type="checkbox"] {
+            height: 1rem;
+            width: 1rem;
+            color: var(--primary-color);
+            border: 1px solid #d1d5db;
+            border-radius: 0.25rem;
+            cursor: pointer;
+        }
+
+        .checkbox-group label {
+            margin-left: 0.5rem;
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #374151;
+            margin-bottom: 0;
+        }
+
+        /* Character Count */
+        #char-count {
+            text-align: right;
+            font-size: 0.875rem;
+            color: #6b7280; /* Gray 500 */
+            margin-top: 0.25rem;
+        }
+        
+        /* Action Button */
+        #process-button {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--primary-color);
+            color: white;
+            font-weight: 700;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+            border: none;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #process-button:hover:not(:disabled) {
+            background-color: var(--primary-dark);
+            transform: scale(1.01);
+        }
+
+        #process-button:disabled {
+            background-color: #a78bfa; /* Violet 400 */
+            cursor: wait;
+        }
+
+        /* Loading Spinner */
+        #loading-spinner {
+            animation: spin 1s linear infinite;
+        }
+
+        @keyframes spin {
+            from {
+                transform: rotate(0deg);
+            }
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        /* Copy Button */
+        #copy-button {
+            width: 100%;
+            padding: 0.75rem 1.5rem;
+            background-color: var(--success-color);
+            color: white;
+            font-weight: 700;
+            border-radius: 0.75rem;
+            box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -2px rgba(0, 0, 0, 0.06);
+            transition: all 0.2s ease-in-out;
+            border: none;
+        }
+
+        #copy-button:hover:not(:disabled) {
+            background-color: #059669; /* Green 600 */
+            transform: scale(1.01);
+        }
+
+        #copy-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            background-color: var(--success-color); /* Keep the color, just dim it */
+        }
+        
+        /* Status Message */
+        #status-message {
+            min-height: 2.5rem;
+            padding: 0.75rem;
+            border-radius: 0.75rem;
+            font-size: 0.875rem;
+            transition: all 0.3s;
+        }
+
+        .status-success {
+            background-color: var(--success-light);
+            color: #065f46; /* Green 800 */
+        }
+
+        .status-error {
+            background-color: var(--error-light);
+            color: var(--error-dark);
+        }
+
+        .status-info {
+            background-color: var(--info-light);
+            color: var(--info-dark);
+        }
+
+        /* Citation Area */
+        #citation-container {
+            padding: 1rem;
+            border: 1px solid #e5e7eb; /* Gray 200 */
+            border-radius: 0.5rem;
+            background-color: #f9fafb; /* Gray 50 */
+        }
+
+        #citation-container h3 {
+            font-size: 1.125rem;
+            font-weight: 600;
+            color: #374151; /* Gray 700 */
+            margin-bottom: 0.75rem;
+        }
+
+        #citation-list {
+            list-style: none;
+            padding: 0;
+            margin: 0;
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+            font-size: 0.875rem;
+            color: #4b5563; /* Gray 600 */
+        }
+
+        #citation-list a {
+            color: var(--primary-color);
+            text-decoration: none;
+        }
+
+        #citation-list a:hover {
+            color: var(--primary-dark);
+            text-decoration: underline;
+        }
+    </style>
+</head>
+<body class="min-h-screen p-4 sm:p-8 flex items-start justify-center">
+
+    <div id="app">
+        
+        <!-- Header -->
+        <header>
+            <h1>Text <-> Summary</h1>
+            <p>Summarize long documents or expand short summaries..</p>
+        </header>
+
+        <!-- Main Content Area -->
+        <main>
+
+            <!-- Mode Selector (Tabs) -->
+            <div class="tab-bar">
+                <button 
+                    id="tab-summarize" 
+                    class="tab-button"
+                    data-mode="summarize"
+                >
+                    1. Text to Summary (Summarize)
+                </button>
+                <button 
+                    id="tab-expand" 
+                    class="tab-button"
+                    data-mode="expand"
+                >
+                    2. Summary to Text (Expand)
+                </button>
+            </div>
+            
+            <!-- Stacking Layout: Input on top, Output on bottom -->
+            <div class="content-grid">
+                
+                <!-- Input Panel (Top) -->
+                <div class="panel-content">
+                    <h2 id="input-title">Input Document</h2>
+                    
+                    <!-- File Input Area -->
+                    <div class="file-input-area">
+                        <label for="file-upload">Upload Document (.txt, .pdf, .docx)</label>
+                        <input type="file" id="file-upload" 
+                        accept=".txt,.pdf,.docx,.doc">
+                        
+                    </div>
+
+                    <!-- Options Grid -->
+                    <div class="options-grid">
+                        
+                        <!-- Tone Selector -->
+                        <div>
+                            <label for="tone-select">Output Style & Tone</label>
+                            <select id="tone-select">
+                                <option value="professional">Professional / Formal</option>
+                                <option value="academic">Academic / Technical</option>
+                                <option value="casual">Casual / Blog Post</option>
+                                <option value="email">Concise / Email Format</option>
+                            </select>
+                        </div>
+
+                        <!-- Summary Focus Depth Selector -->
+                        <div>
+                            <label for="focus-select">Focus Depth (Coverage)</label>
+                            <select id="focus-select">
+                                <option value="standard">Standard (Main Ideas & Details)</option>
+                                <option value="shallow">Shallow (Only 1-2 Key Takeaways)</option>
+                                <option value="deep">Deep (Comprehensive Coverage)</option>
+                            </select>
+                        </div>
+
+                        <!-- Max Length Input -->
+                        <div>
+                            <label for="max-length-input">Max Output Characters (Optional)</label>
+                            <input 
+                                type="number" 
+                                id="max-length-input" 
+                                placeholder="e.g., 500" 
+                                min="100" 
+                                max="5000" 
+                                value=""
+                            >
+                        </div>
+                    </div>
+                    
+                    <!-- Generate Heading Checkbox (NEW) -->
+                    <div class="checkbox-group">
+                        <input id="heading-checkbox" type="checkbox">
+                        <label for="heading-checkbox">
+                            Generate a fitting Main Heading/Title
+                        </label>
+                    </div>
+
+
+                    <!-- Text Area Input -->
+                    <div>
+                        <label for="input-text">Paste or Type Text Here</label>
+                        <textarea 
+                            id="input-text" 
+                            rows="15" 
+                            placeholder="Paste your long document for summarization, or a short summary for expansion..." 
+                        ></textarea>
+                        <p id="char-count">0 characters</p>
+                    </div>
+
+                    <!-- Action Button -->
+                    <button id="process-button">
+                        <svg id="loading-spinner" class="hidden" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" style="height: 1.25rem; width: 1.25rem; margin-right: 0.75rem; margin-left: -0.25rem;">
+                            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+                        </svg>
+                        <span id="button-text">Summarize Text</span>
+                    </button>
+                </div>
+
+                <!-- Output Panel (Bottom) -->
+                <div class="panel-content">
+                    <h2 id="output-title">Generated Summary</h2>
+
+                    <!-- Output Area -->
+                    <div class="relative">
+                        <textarea 
+                            id="output-text" 
+                            rows="15" 
+                            placeholder="Your result will appear here..." 
+                            readonly 
+                        ></textarea>
+                    </div>
+
+                    <!-- Citation List -->
+                    <div id="citation-container" class="hidden">
+                        <h3>Sources Used (Grounding)</h3>
+                        <ul id="citation-list">
+                            <!-- Citations will be injected here -->
+                        </ul>
+                        <p style="font-size: 0.75rem; color: #9ca3af; margin-top: 0.5rem;">Note: Sources are provided by Google Search to ground the response.</p>
+                    </div>
+
+                    <!-- Status/Error Message -->
+                    <div id="status-message" class="hidden" role="alert"></div>
+
+                    <!-- Copy Button -->
+                    <button id="copy-button" disabled>
+                        Copy Result to Clipboard
+                    </button>
+                </div>
+
+            </div>
+        </main>
+    </div>
+
+    <script type="module">
+        // Global Constants
+        const GEMINI_MODEL = "gemini-2.5-flash-preview-09-2025";
+        const API_KEY = ""; 
+
+        // DOM Elements
+        const inputTextarea = document.getElementById('input-text');
+        const outputTextarea = document.getElementById('output-text');
+        const processButton = document.getElementById('process-button');
+        const loadingSpinner = document.getElementById('loading-spinner');
+        const statusMessage = document.getElementById('status-message');
+        const copyButton = document.getElementById('copy-button');
+        const charCount = document.getElementById('char-count');
+        const inputTitle = document.getElementById('input-title');
+        const outputTitle = document.getElementById('output-title');
+        const tabButtons = document.querySelectorAll('.tab-button');
+        const fileUploadInput = document.getElementById('file-upload');
+        const toneSelect = document.getElementById('tone-select');
+        const focusSelect = document.getElementById('focus-select');
+        const maxLengthInput = document.getElementById('max-length-input');
+        const headingCheckbox = document.getElementById('heading-checkbox');
+        const citationContainer = document.getElementById('citation-container');
+        const citationList = document.getElementById('citation-list');
+
+        // State
+        let currentMode = 'summarize'; // 'summarize' or 'expand'
+        let currentTone = toneSelect.value;
+        let currentFocus = focusSelect.value;
+
+        // --- Utility Functions ---
+
+        /**
+         * Generic function to show status/error messages.
+         * @param {string} message The text to display.
+         * @param {string} type 'success', 'error', or 'info'.
+         */
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = '';
+            statusMessage.classList.add('status-' + type);
+            statusMessage.classList.remove('hidden');
+            
+            // Re-add the base status styling classes
+            statusMessage.classList.add('min-height', 'p-3', 'rounded-xl', 'text-sm', 'transition');
+
+
+            if (type === 'error') {
+                console.error("User-facing error:", message);
+            }
+        }
+
+        /**
+         * Toggles the loading state of the UI.
+         * @param {boolean} isLoading 
+         */
+        function setLoading(isLoading) {
+            processButton.disabled = isLoading;
+            loadingSpinner.classList.toggle('hidden', !isLoading);
+            const buttonText = isLoading 
+                ? (currentMode === 'summarize' ? 'Generating Summary...' : 'Expanding Content...')
+                : (currentMode === 'summarize' ? 'Summarize Text' : 'Expand Summary');
+            processButton.querySelector('span').textContent = buttonText;
+            
+            // Control the button color/cursor based on the disabled attribute
+            if (isLoading) {
+                processButton.style.backgroundColor = '#a78bfa'; /* Violet 400 */
+                processButton.style.cursor = 'wait';
+            } else {
+                processButton.style.backgroundColor = 'var(--primary-color)';
+                processButton.style.cursor = 'pointer';
+            }
+        }
+        
+        /**
+         * Gets the specific tone instruction for the system prompt.
+         */
+        function getToneInstruction(mode, tone) {
+            if (mode === 'summarize') {
+                switch (tone) {
+                    case 'academic': return "The summary must be highly detailed, objective, and suitable for an academic journal or technical report.";
+                    case 'casual': return "The summary must be fun, engaging, and suitable for a casual audience, like a social media post or blog summary.";
+                    case 'email': return "Summarize the key points into a concise, actionable, bulleted list suitable for a professional email or memo.";
+                    case 'professional': 
+                    default: return "Provide a concise, professional, and objective summary suitable for a business setting.";
+                }
+            } else { // expand mode
+                switch (tone) {
+                    case 'academic': return "Expand the summary into a highly structured, objective, and detailed article suitable for a technical paper. Use headings and subheadings.";
+                    case 'casual': return "Expand the summary into a fun, engaging, and personal story or blog post, using a conversational tone.";
+                    case 'email': return "Expand the summary into a detailed professional email that persuades the reader to take action based on the content.";
+                    case 'professional': 
+                    default: return "Expand the summary into a well-written, professional document, adding context and supporting details.";
+                }
+            }
+        }
+
+        /**
+         * Gets the focus (depth/coverage) instruction for the system prompt.
+         */
+        function getFocusInstruction(mode, focus) {
+            if (mode === 'summarize') {
+                switch (focus) {
+                    case 'shallow': return "The summary must be extremely brief, focusing only on the single most critical takeaway (1-2 sentences maximum).";
+                    case 'deep': return "The summary must be highly comprehensive and detailed, covering all major sections and subtopics of the input document.";
+                    case 'standard':
+                    default: return "The summary should cover the main ideas and primary supporting details.";
+                }
+            } else { // expand mode - focus means depth of expansion
+                switch (focus) {
+                    case 'shallow': return "The expansion should be a brief paragraph, primarily focusing on fleshing out the core subject without adding extensive detail or analysis.";
+                    case 'deep': return "The expansion must be extensive, adding significant context, examples, and detailed analysis to the summary.";
+                    case 'standard':
+                    default: return "The expansion should be a moderately detailed document, adding necessary context and professional supporting information.";
+                }
+            }
+        }
+
+
+        /**
+         * Configures API parameters based on the current mode and tone, including length constraint.
+         */
+        function getApiConfig(text) {
+            const toneInstruction = getToneInstruction(currentMode, currentTone);
+            const focusInstruction = getFocusInstruction(currentMode, currentFocus);
+            const generateHeading = headingCheckbox.checked;
+
+            let headingInstruction = "";
+            if (generateHeading) {
+                 // Instruction to generate a title before the main content
+                headingInstruction = " Generate a single, concise, and fitting main heading/title for the output BEFORE the content starts, followed by a double newline.\n\n";
+            }
+            
+            // Get the max length input value and prepare the constraint string
+            const maxLength = parseInt(maxLengthInput.value, 10);
+            let lengthConstraint = "";
+            if (!isNaN(maxLength) && maxLength >= 100) {
+                // Add length constraint to system prompt
+                lengthConstraint = ` The total length of the generated content (including the title if requested) MUST NOT exceed approximately ${maxLength} characters.`;
+            }
+
+            // Combine all instructions
+            // Ensure the main instruction is first, then the specific style/focus modifiers
+            const systemPrompt = "You are a world-class AI document assistant. " + headingInstruction + toneInstruction + " Regarding detail and coverage: " + focusInstruction + lengthConstraint;
+            
+            let userQuery;
+            if (currentMode === 'summarize') {
+                userQuery = `Please process the following document according to the required tone and task. The output should be only the final text, do not add any conversational remarks:\n\n${text}`;
+            } else { // 'expand' mode
+                userQuery = `Please process the following summary/outline according to the required tone and task. The output should be only the final text, do not add any conversational remarks:\n\n${text}`;
+            }
+
+            return {
+                systemPrompt: systemPrompt,
+                userQuery: userQuery,
+                // Enable Google Search Grounding for all operations
+                tools: [{ "google_search": {} }] 
+            };
+        }
+
+        /**
+         * Calls the Gemini API with exponential backoff for retries.
+         */
+        async function callGeminiApi(inputText, retries = 0) {
+            const { systemPrompt, userQuery, tools } = getApiConfig(inputText);
+            const apiUrl = `https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent?key=${API_KEY}`;
+            
+            const payload = {
+                contents: [{ parts: [{ text: userQuery }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] },
+                tools: tools 
+            };
+            
+            // Log the payload being sent for debugging API failures
+            console.log(`[API Call ${retries + 1}] Sending payload:`, payload);
+
+
+            try {
+                const response = await fetch(apiUrl, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(payload)
+                });
+
+                if (response.status === 429 && retries < 3) { // Too Many Requests - Retry
+                    const delay = Math.pow(2, retries) * 1000 + Math.random() * 1000;
+                    console.warn(`Rate limit hit (429). Retrying in ${delay / 1000}s...`);
+                    await new Promise(resolve => setTimeout(resolve, delay));
+                    return callGeminiApi(inputText, retries + 1);
+                }
+
+                if (!response.ok) {
+                    // CRITICAL IMPROVEMENT: Read and log the raw error body
+                    const errorBody = await response.text(); 
+                    console.error(`[API Error] Status ${response.status}: ${response.statusText}`);
+                    console.error("Raw Error Body from API:", errorBody);
+                    // Throw a specific error that the caller can handle
+                    throw new Error(`API failed with status ${response.status}. See console for raw response.`);
+                }
+
+                const result = await response.json();
+                const candidate = result.candidates?.[0];
+
+                if (candidate && candidate.content?.parts?.[0]?.text) {
+                    const text = candidate.content.parts[0].text;
+                    let sources = [];
+                    const groundingMetadata = candidate.groundingMetadata;
+
+                    if (groundingMetadata && groundingMetadata.groundingAttributions) {
+                        sources = groundingMetadata.groundingAttributions
+                            .map(attribution => ({
+                                uri: attribution.web?.uri,
+                                title: attribution.web?.title,
+                            }))
+                            .filter(source => source.uri && source.title);
+                    }
+                    
+                    return { text, sources }; 
+
+                } else {
+                    // Scenario: API returns OK (200), but content is filtered or empty
+                    console.error("API returned successfully, but no content was generated or candidates were missing.", result);
+                    throw new Error("Content generation failed (e.g., input was too complex or filtered). Check console for details.");
+                }
+
+            } catch (error) {
+                // Catch any network or parsing errors, including the specific error thrown above
+                console.error("General Fetch/API Exception:", error);
+                throw new Error(`Processing failed: ${error.message || 'Unknown network error'}.`);
+            }
+        }
+        
+        /**
+         * Renders the citation list below the output box.
+         */
+        function displayCitations(sources) {
+            citationList.innerHTML = ''; // Clear previous list
+            
+            if (sources && sources.length > 0) {
+                citationContainer.classList.remove('hidden');
+                sources.forEach((source, index) => {
+                    const li = document.createElement('li');
+                    li.innerHTML = `
+                        <span style="font-weight: bold; color: var(--primary-color);">(${index + 1})</span> 
+                        <a href="${source.uri}" target="_blank" rel="noopener noreferrer">
+                            ${source.title || 'Source Link'}
+                        </a>
+                    `;
+                    citationList.appendChild(li);
+                });
+            } else {
+                citationContainer.classList.add('hidden');
+            }
+        }
+
+
+        // --- Event Handlers ---
+
+        function updateCharCount() {
+            const count = inputTextarea.value.length;
+            charCount.textContent = `${count} characters`;
+        }
+        
+        function updateCopyButton() {
+            const hasOutput = outputTextarea.value.length > 0;
+            copyButton.disabled = !hasOutput;
+        }
+
+        async function handleProcess() {
+            const inputText = inputTextarea.value.trim();
+            outputTextarea.value = '';
+            displayCitations([]); // Clear old citations
+            showStatus('Processing request...', 'info');
+            setLoading(true);
+            updateCopyButton();
+
+            if (inputText.length < 50) {
+                showStatus('Input text must be at least 50 characters long.', 'error');
+                setLoading(false);
+                return;
+            }
+
+            try {
+                const { text: resultText, sources: resultSources } = await callGeminiApi(inputText);
+                outputTextarea.value = resultText;
+                displayCitations(resultSources);
+                showStatus(currentMode === 'summarize' ? 'Content successfully generated!' : 'Content successfully expanded!', 'success');
+            } catch (error) {
+                // Display the specific error message from the API call
+                showStatus(error.message, 'error');
+                console.error("Final Processing Error Caught:", error);
+            } finally {
+                setLoading(false);
+                updateCopyButton();
+            }
+        }
+        
+        function handleModeSwitch(mode) {
+            currentMode = mode;
+
+            // Update button styles and text
+            tabButtons.forEach(button => {
+                const isSelected = button.dataset.mode === mode;
+                button.classList.toggle('active', isSelected);
+            });
+
+            // Update titles
+            if (mode === 'summarize') {
+                inputTitle.textContent = 'Input Document';
+                outputTitle.textContent = 'Generated Summary';
+                inputTextarea.placeholder = 'Paste your long document (e.g., article, report) here for summarization...';
+            } else {
+                inputTitle.textContent = 'Input Summary / Outline';
+                outputTitle.textContent = 'Generated Detailed Text';
+                inputTextarea.placeholder = 'Paste a short summary or outline here for expansion into a full document...';
+            }
+            
+            // Clear outputs and status
+            inputTextarea.value = '';
+            outputTextarea.value = '';
+            statusMessage.classList.add('hidden');
+            citationContainer.classList.add('hidden');
+            updateCharCount();
+            updateCopyButton();
+        }
+
+        function handleCopy() {
+            const textToCopy = outputTextarea.value;
+            if (textToCopy) {
+                // Using document.execCommand('copy') for better compatibility in iframe environments
+                try {
+                    navigator.clipboard.writeText(textToCopy);
+                    showStatus('Copied to clipboard!', 'success');
+                } catch (err) {
+                    // Fallback for older browsers or restricted environments (like iframes)
+                    outputTextarea.select();
+                    document.execCommand('copy');
+                    showStatus('Copied to clipboard using fallback!', 'success');
+                }
+            }
+        }
+        
+        /**
+         * Handles the file upload event.
+         * Automatically loads .txt files into the input area.
+         * Informs the user about the manual step for PDF/DOCX.
+         */
+        function handleFileUpload(event) {
+            const file = event.target.files[0];
+            if (!file) {
+                return;
+            }
+
+            const fileName = file.name;
+            const fileExtension = fileName.split('.').pop().toLowerCase();
+            
+            // Clear previous text
+            inputTextarea.value = '';
+            updateCharCount();
+
+            if (fileExtension === 'txt') {
+                const reader = new FileReader();
+                
+                reader.onload = function(e) {
+                    inputTextarea.value = e.target.result;
+                    showStatus(`Text successfully loaded from ${fileName}. Ready to process.`, 'success');
+                    updateCharCount();
+                };
+                
+                reader.onerror = function() {
+                    showStatus(`Error reading file: ${fileName}.`, 'error');
+                };
+
+                // Read the file as text
+                reader.readAsText(file);
+            } else if (['pdf', 'docx', 'doc'].includes(fileExtension)) {
+                showStatus(`File selected: ${fileName}. Note: Browser-based tools cannot extract text from PDF/DOCX automatically. Please copy the text into the text area.`, 'info');
+            } else {
+                showStatus(`File selected: ${fileName}. Only .txt files are loaded automatically. Please copy the text into the area below.`, 'info');
+            }
+        }
+
+
+        // --- Initialization ---
+
+        function initialize() {
+            // Set initial mode
+            handleModeSwitch('summarize');
+
+            // Event Listeners
+            processButton.addEventListener('click', handleProcess);
+            inputTextarea.addEventListener('input', updateCharCount);
+            copyButton.addEventListener('click', handleCopy);
+            
+            tabButtons.forEach(button => {
+                button.addEventListener('click', () => handleModeSwitch(button.dataset.mode));
+            });
+            
+            // Set the new file upload listener
+            fileUploadInput.addEventListener('change', handleFileUpload);
+
+            // Tone Selector Listener
+            toneSelect.addEventListener('change', (event) => {
+                currentTone = event.target.value;
+                showStatus(`Output tone set to: ${currentTone.charAt(0).toUpperCase() + currentTone.slice(1)}.`, 'info');
+            });
+            
+            // Focus Selector Listener
+            focusSelect.addEventListener('change', (event) => {
+                currentFocus = event.target.value;
+                showStatus(`Focus depth set to: ${currentFocus.charAt(0).toUpperCase() + currentFocus.slice(1)}.`, 'info');
+            });
+
+            // Set default for max length input (optional, but good practice)
+            maxLengthInput.value = '';
+            
+            // Initial setup
+            updateCharCount();
+            updateCopyButton();
+        }
+
+        // Run initialization function
+        initialize();
+
+    </script>
+</body>
+</html>
